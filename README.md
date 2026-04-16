@@ -1,6 +1,6 @@
 # Modern WordPress Starter Kit
 
-[![CI](https://github.com/i-Willink-Inc/wp-modern-starter-kit/actions/workflows/main.yml/badge.svg)](https://github.com/i-Willink-Inc/wp-modern-starter-kit/actions/workflows/main.yml)
+[![CI](https://github.com/willink-oss/wp-modern-starter-kit/actions/workflows/main.yml/badge.svg)](https://github.com/willink-oss/wp-modern-starter-kit/actions/workflows/main.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 PHPベースのWordPressテーマ開発を爆速化するスターターキットです。
@@ -41,19 +41,21 @@ Tailwind CSS によるモダンなスタイリング、事前構築済みの UI 
 ```
 wp-modern-starter-kit/
 ├── src/                     # 開発用ソースコード (ビルド対象)
-│   ├── css/                 # Tailwind CSS / SCSS
+│   ├── css/style.css        # Tailwind CSS + CSS Custom Properties
 │   └── js/                  # TypeScript / JavaScript
 ├── parts/                   # 再利用可能なテンプレートパーツ
 │   ├── atoms/               # ★ Atomic Design: 最小単位コンポーネント
 │   ├── molecules/           # ★ Atomic Design: 複合コンポーネント
-│   ├── organisms/           # ★ Atomic Design: 大規模コンポーネント
-│   ├── common/              # ヘッダー、フッター等
-│   └── layouts/             # レイアウト定義
+│   └── organisms/           # ★ Atomic Design: 大規模コンポーネント
 ├── inc/                     # PHPロジック (functions.phpから分割)
-├── templates/               # 個別ページテンプレート
+│   ├── setup.php            # テーマサポート・スクリプトエンキュー
+│   ├── menus.php            # ナビゲーションメニュー登録
+│   ├── cpt.php              # カスタム投稿タイプ登録テンプレート
+│   └── acf.php              # ACF Local JSON 設定
+├── acf-json/                # ACF フィールドグループ JSON (バージョン管理対象)
 ├── docs/                    # ドキュメント
 │   └── architecture.md      # アーキテクチャ設計書
-├── functions.php            # テーマのエントリーポイント
+├── functions.php            # テーマのエントリーポイント (inc/ を require)
 ├── style.css                # テーマ定義ファイル
 └── .github/workflows/       # CI/CD (Lint, Release作成)
 ```
@@ -72,7 +74,7 @@ wp-modern-starter-kit/
 ### 1. リポジトリのクローン
 
 ```bash
-git clone https://github.com/i-Willink-Inc/wp-modern-starter-kit.git my-theme
+git clone https://github.com/willink-oss/wp-modern-starter-kit.git my-theme
 cd my-theme
 ```
 
@@ -163,6 +165,47 @@ get_template_part('parts/molecules/breadcrumbs', null, [
     ]
 ]);
 ?>
+```
+
+### ブランドカラー・デザイントークンのカスタマイズ
+
+`src/css/style.css` の `:root` ブロックにプロジェクトのブランドカラーを設定します。
+
+```css
+:root {
+  --color-primary:   #2563EB;  /* メインカラー */
+  --color-secondary: #16A34A;  /* サブカラー */
+  --color-accent:    #EA580C;  /* アクセントカラー */
+  --font-heading:    'Plus Jakarta Sans', sans-serif;
+  --font-body:       'Be Vietnam Pro', sans-serif;
+}
+```
+
+CSS Custom Properties は Tailwind のユーティリティクラスと組み合わせて使用できます。
+
+### ACF Local JSON の使い方
+
+ACF（Advanced Custom Fields）がインストールされている場合、フィールドグループの定義は自動的に `acf-json/` に JSON として保存されます。
+
+1. WP Admin > Custom Fields でフィールドグループを作成・保存
+2. `acf-json/` に JSON ファイルが生成される → `git commit` でバージョン管理
+3. 別環境に展開すると ACF が自動でフィールドグループを同期
+
+### カスタム投稿タイプの追加
+
+`inc/cpt.php` のコメントアウトされたテンプレートを参考に、プロジェクト固有の CPT を追加します。
+
+```php
+// inc/cpt.php 内のテンプレートをコピーしてスラッグを変更:
+register_post_type(
+    'activity',            // ← プロジェクト固有のスラッグに変更
+    array(
+        'label'   => __( 'Activities', 'wp-modern-starter-kit' ),
+        'public'  => true,
+        'supports' => array( 'title', 'editor', 'thumbnail' ),
+        'rewrite' => array( 'slug' => 'activities' ),
+    )
+);
 ```
 
 ### スタイリング

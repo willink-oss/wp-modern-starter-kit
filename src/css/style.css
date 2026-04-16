@@ -1,3 +1,37 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    /* ============================================================
+     * Brand Colors — override per project
+     * ============================================================ */
+    --color-primary:   #000000;
+    --color-secondary: #000000;
+    --color-accent:    #000000;
+    --color-dark:      #1E293B;
+    --color-text:      #374151;
+    --color-white:     #FFFFFF;
+
+    /* ============================================================
+     * Typography
+     * ============================================================ */
+    --font-heading: sans-serif;
+    --font-body:    sans-serif;
+    --text-base:    1rem;
+
+    /* ============================================================
+     * Layout
+     * ============================================================ */
+    --section-padding: 80px;
+    --container-max:   1200px;
+
+    /* ============================================================
+     * Components
+     * ============================================================ */
+    --card-radius: 12px;
+    --btn-radius:  8px;
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+}
